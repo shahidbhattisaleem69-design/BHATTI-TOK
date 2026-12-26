@@ -3,314 +3,205 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BHATTI TOK - Watch Videos</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BHATTI TOK</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
- background:#000;color:white;font-family:Arial,sans-serif;
- overflow:hidden;
-}
-button{cursor:pointer;border:0;color:white}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font-family:Arial;overflow:hidden}
+button{border:0;background:none;color:white;cursor:pointer}
 .top{
- height:58px;background:#080808;border-bottom:1px solid #292929;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 14px;position:fixed;top:0;left:0;right:0;z-index:10;
+ position:fixed;top:0;left:0;right:0;height:55px;z-index:10;
+ display:flex;align-items:center;justify-content:center;
+ gap:18px;background:linear-gradient(#0008,transparent);
 }
-.logo{font-size:23px;font-weight:900;color:#fff}
+.top button{font-size:13px;font-weight:bold;white-space:nowrap}
+.top button.active{border-bottom:3px solid white;padding-bottom:8px}
+.logo{position:absolute;left:10px;font-size:16px;font-weight:900}
 .logo span{color:#fe2c55}
-.tabs{display:flex;gap:19px;align-items:center;overflow-x:auto}
-.tabs button{
- background:none;color:#aaa;font-size:14px;font-weight:bold;
- white-space:nowrap;padding:18px 0;
-}
-.tabs button.active{color:white;border-bottom:3px solid #fe2c55}
-.search{background:#242424;border-radius:25px;padding:9px 12px;color:white}
-.search input{background:none;border:0;outline:0;color:white;width:95px}
-#main{position:absolute;top:58px;bottom:0;left:0;right:0}
-.feed{
- height:100%;overflow-y:auto;scroll-snap-type:y mandatory;
- scrollbar-width:none;
-}
-.video{
- height:calc(100vh - 58px);min-height:480px;
- max-width:520px;margin:auto;position:relative;
- background:#151515;scroll-snap-align:start;overflow:hidden;
-}
-.video video{
- width:100%;height:100%;object-fit:cover;background:#171717;
-}
-.video:after{
- content:"";position:absolute;inset:45% 0 0;
- background:linear-gradient(transparent,rgba(0,0,0,.75));
- pointer-events:none;
-}
-.video-info{
- position:absolute;bottom:25px;left:14px;right:78px;z-index:2;
- text-shadow:0 1px 4px black;
-}
-.video-info h3{font-size:16px;margin-bottom:9px}
-.video-info p{font-size:14px;line-height:1.4}
+.feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.video{height:100dvh;width:100%;max-width:500px;margin:auto;position:relative;background:#111;scroll-snap-align:start;overflow:hidden}
+.video video{width:100%;height:100%;object-fit:cover}
+.video:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#0009);pointer-events:none}
+.info{position:absolute;bottom:75px;left:13px;right:80px;z-index:3;text-shadow:0 1px 3px #000}
+.info h3{font-size:15px;margin-bottom:8px}
+.info p{font-size:14px;line-height:1.4}
 .actions{
- position:absolute;right:12px;bottom:85px;z-index:3;
- display:flex;flex-direction:column;gap:20px;align-items:center;
+ position:absolute;right:9px;bottom:95px;z-index:5;
+ display:flex;flex-direction:column;align-items:center;gap:19px;
 }
-.action{background:none;font-size:27px;text-align:center}
-.action small{display:block;font-size:11px;margin-top:4px}
-.avatar{
- width:45px;height:45px;border-radius:50%;background:#fe2c55;
- display:grid;place-items:center;font-weight:bold;border:2px solid white;
+.profile{
+ width:48px;height:48px;border:2px solid white;border-radius:50%;
+ background:#fe2c55;display:grid;place-items:center;font-weight:bold;font-size:17px;
 }
-.panel{
- display:none;height:100%;overflow-y:auto;padding:22px 15px 90px;
- background:#101010;
+.action{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:29px}
+.action small{font-size:11px;color:white}
+.like.liked .symbol{color:#fe2c55}
+.save.saved .symbol{color:#ffd400}
+.symbol{display:block;line-height:1}
+.tap-heart{
+ position:absolute;top:48%;left:50%;z-index:7;
+ transform:translate(-50%,-50%) scale(0);font-size:110px;
+ color:#fe2c55;pointer-events:none;text-shadow:0 4px 18px #000;
 }
-.panel h2{margin-bottom:18px}
-.card{
- background:#202020;border-radius:13px;padding:17px;margin:12px 0;
+.tap-heart.show{animation:pop .8s ease forwards}
+@keyframes pop{
+ 0%{transform:translate(-50%,-50%) scale(0);opacity:0}
+ 35%{transform:translate(-50%,-50%) scale(1.25);opacity:1}
+ 65%{transform:translate(-50%,-50%) scale(1);opacity:1}
+ 100%{transform:translate(-50%,-50%) scale(.8);opacity:0}
 }
-.primary{background:#fe2c55;padding:11px 18px;border-radius:7px;font-weight:bold}
-.products{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;
-}
-.product{background:#202020;border-radius:12px;overflow:hidden;padding-bottom:12px}
-.product .pic{
- height:135px;display:grid;place-items:center;font-size:55px;
- background:linear-gradient(135deg,#263d36,#52223b);
-}
-.product h3,.product p{padding:8px 10px}
-.product button{margin:0 10px}
 .bottom{
- display:none;position:fixed;bottom:0;left:0;right:0;height:57px;
+ position:fixed;bottom:0;left:0;right:0;height:58px;z-index:12;
+ display:flex;justify-content:space-around;align-items:center;
  background:#080808;border-top:1px solid #333;
- justify-content:space-around;align-items:center;z-index:20;
 }
-.bottom button{background:none;font-size:12px;color:#ddd}
-.bottom span{display:block;font-size:21px;margin-bottom:3px}
-.upload-box{
- border:2px dashed #666;padding:30px;text-align:center;border-radius:15px;
- margin-top:20px;
-}
-@media(max-width:650px){
- .tabs{gap:13px}
- .tabs button{font-size:12px}
- .logo{font-size:19px}
- .search{padding:7px}
- .search input{width:55px}
- .bottom{display:flex}
- .panel{padding-bottom:75px}
- .video{height:calc(100vh - 115px)}
+.bottom button{font-size:11px}
+.bottom span{display:block;font-size:22px;margin-bottom:3px}
+.panel{display:none;height:100dvh;overflow:auto;background:#101010;padding:80px 16px}
+.panel h2{margin-bottom:20px}
+.card{background:#222;padding:20px;border-radius:12px;margin-bottom:12px}
+.primary{background:#fe2c55;padding:12px 18px;border-radius:7px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{background:#222;border-radius:12px;overflow:hidden;padding-bottom:12px}
+.product div{height:120px;display:grid;place-items:center;font-size:48px;background:#303030}
+.product h3,.product p{padding:8px}
+.product button{margin:5px 8px}
+@media(min-width:700px){
+ .video{max-width:430px}
+ .top{justify-content:center}
 }
 </style>
 </head>
-
 <body>
 
 <header class="top">
  <div class="logo">BHATTI<span>TOK</span></div>
-
- <nav class="tabs">
-  <button onclick="showPanel('live',this)">LIVE</button>
-  <button onclick="showPanel('stem',this)">STEM</button>
-  <button onclick="showPanel('community',this)">Community</button>
-  <button onclick="showPanel('following',this)">Following</button>
-  <button class="active" onclick="showPanel('feed',this)">For You</button>
-  <button onclick="showPanel('shop',this)">SHOP</button>
- </nav>
-
- <div class="search">
-  🔍 <input id="searchInput" placeholder="Search" onkeydown="if(event.key==='Enter')searchVideos()">
- </div>
+ <button onclick="panel('live',this)">LIVE</button>
+ <button onclick="panel('stem',this)">STEM</button>
+ <button onclick="panel('community',this)">Community</button>
+ <button onclick="panel('following',this)">Following</button>
+ <button class="active" onclick="panel('feed',this)">For You</button>
+ <button onclick="panel('shop',this)">SHOP</button>
 </header>
 
-<main id="main">
-
-<section id="feed" class="feed">
+<main id="feed" class="feed">
 
  <article class="video">
-  <video controls loop playsinline
-   src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
-  <div class="video-info">
+  <video src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" autoplay muted loop playsinline></video>
+  <div class="tap-heart">♥</div>
+  <div class="info">
    <h3>@BHATTI_TOK</h3>
-   <p>Welcome to BHATTI TOK! ❤️ Enjoy amazing videos. #BhattiTok #ForYou</p>
+   <p>Welcome to BHATTI TOK ❤️ Enjoy amazing videos! #ForYou #BhattiTok</p>
   </div>
   <div class="actions">
-   <div class="avatar">BT</div>
-   <button class="action" onclick="like(this)">❤️<small>Like</small></button>
-   <button class="action" onclick="comment()">💬<small>Comment</small></button>
-   <button class="action" onclick="shareVideo()">↗️<small>Share</small></button>
+   <button class="profile" onclick="alert('Creator profile')">BT</button>
+   <button class="action like" onclick="toggleLike(this)">
+    <span class="symbol">♥</span><small class="count">Like</small>
+   </button>
+   <button class="action" onclick="comment()">
+    <span class="symbol">●</span><small>Comment</small>
+   </button>
+   <button class="action save" onclick="toggleSave(this)">
+    <span class="symbol">▣</span><small>Save</small>
+   </button>
+   <button class="action" onclick="share()">
+    <span class="symbol">↗</span><small>Share</small>
+   </button>
   </div>
  </article>
 
  <article class="video">
-  <video controls loop playsinline
-   src="https://media.w3.org/2010/05/sintel/trailer.mp4"></video>
-  <div class="video-info">
+  <video src="https://media.w3.org/2010/05/sintel/trailer.mp4" autoplay muted loop playsinline></video>
+  <div class="tap-heart">♥</div>
+  <div class="info">
    <h3>@BHATTI_TOK</h3>
-   <p>Watch entertaining videos on BHATTI TOK! 🔥 #Trending</p>
+   <p>Watch amazing videos on BHATTI TOK! 🔥 #Trending</p>
   </div>
   <div class="actions">
-   <div class="avatar">BT</div>
-   <button class="action" onclick="like(this)">❤️<small>Like</small></button>
-   <button class="action" onclick="comment()">💬<small>Comment</small></button>
-   <button class="action" onclick="shareVideo()">↗️<small>Share</small></button>
+   <button class="profile" onclick="alert('Creator profile')">BT</button>
+   <button class="action like" onclick="toggleLike(this)"><span class="symbol">♥</span><small>Like</small></button>
+   <button class="action" onclick="comment()"><span class="symbol">●</span><small>Comment</small></button>
+   <button class="action save" onclick="toggleSave(this)"><span class="symbol">▣</span><small>Save</small></button>
+   <button class="action" onclick="share()"><span class="symbol">↗</span><small>Share</small></button>
   </div>
  </article>
+</main>
 
-</section>
-
-<section id="live" class="panel">
- <h2>🔴 LIVE</h2>
- <div class="card">
-  <h3>BHATTI TOK LIVE</h3>
-  <p style="margin:12px 0">Live streaming feature coming soon.</p>
-  <button class="primary" onclick="alert('Live streaming requires a server and streaming service.')">Go LIVE</button>
- </div>
-</section>
-
-<section id="stem" class="panel">
- <h2>🎓 STEM</h2>
- <div class="card">
-  <h3>Learn Something New</h3>
-  <p style="margin-top:10px">Explore educational and creative videos.</p>
- </div>
-</section>
-
-<section id="community" class="panel">
- <h2>👥 Community</h2>
- <div class="card">
-  <h3>Welcome to BHATTI TOK Community!</h3>
-  <p style="margin-top:10px">Connect with creators and discover videos.</p>
- </div>
-</section>
-
-<section id="following" class="panel">
- <h2>Following</h2>
- <div class="card">You are not following any creators yet.</div>
-</section>
+<section id="live" class="panel"><h2>🔴 LIVE</h2><div class="card">LIVE streaming coming soon.</div></section>
+<section id="stem" class="panel"><h2>🎓 STEM</h2><div class="card">Educational videos coming soon.</div></section>
+<section id="community" class="panel"><h2>👥 Community</h2><div class="card">Welcome to BHATTI TOK Community!</div></section>
+<section id="following" class="panel"><h2>Following</h2><div class="card">Discover creators to follow.</div></section>
 
 <section id="shop" class="panel">
  <h2>🛍️ BHATTI TOK SHOP</h2>
- <p style="color:#aaa;margin-bottom:15px">Discover products and shopping deals.</p>
  <div class="products">
-  <div class="product">
-   <div class="pic">👕</div>
-   <h3>Fashion Collection</h3>
-   <p>Discover new styles</p>
-   <button class="primary" onclick="alert('Product shopping will be added soon!')">View Product</button>
-  </div>
-  <div class="product">
-   <div class="pic">⌚</div>
-   <h3>Watches</h3>
-   <p>Explore watches</p>
-   <button class="primary" onclick="alert('Product shopping will be added soon!')">View Product</button>
-  </div>
-  <div class="product">
-   <div class="pic">🎧</div>
-   <h3>Headphones</h3>
-   <p>Explore electronics</p>
-   <button class="primary" onclick="alert('Product shopping will be added soon!')">View Product</button>
-  </div>
-  <div class="product">
-   <div class="pic">👟</div>
-   <h3>Shoes</h3>
-   <p>Latest collection</p>
-   <button class="primary" onclick="alert('Product shopping will be added soon!')">View Product</button>
-  </div>
+  <div class="product"><div>👕</div><h3>Fashion</h3><p>Latest collection</p><button class="primary" onclick="alert('Shop coming soon')">View</button></div>
+  <div class="product"><div>⌚</div><h3>Watches</h3><p>New designs</p><button class="primary" onclick="alert('Shop coming soon')">View</button></div>
+  <div class="product"><div>🎧</div><h3>Headphones</h3><p>Electronics</p><button class="primary" onclick="alert('Shop coming soon')">View</button></div>
+  <div class="product"><div>👟</div><h3>Shoes</h3><p>New styles</p><button class="primary" onclick="alert('Shop coming soon')">View</button></div>
  </div>
 </section>
 
-<section id="profile" class="panel">
- <h2>👤 My Profile</h2>
- <div class="card">
-  <div class="avatar">BT</div>
-  <h3 style="margin-top:12px">BHATTI TOK</h3>
-  <p style="margin:10px 0">Your video profile</p>
-  <button class="primary" onclick="alert('Profile editing will be added soon!')">Edit Profile</button>
- </div>
-</section>
-
+<section id="profile" class="panel"><h2>👤 Profile</h2><div class="card">BHATTI TOK Profile</div></section>
 <section id="upload" class="panel">
  <h2>➕ Upload Video</h2>
- <div class="upload-box">
-  <p style="font-size:35px">⬆️</p>
-  <h3 style="margin:12px">Select a video</h3>
-  <input type="file" id="videoFile" accept="video/*">
-  <p style="color:#aaa;margin-top:12px">Choose a video from your device.</p>
-  <br>
-  <button class="primary" onclick="uploadVideo()">Upload to Feed</button>
- </div>
+ <div class="card"><input type="file" id="file" accept="video/*"><br><br><button class="primary" onclick="upload()">Add Video</button></div>
 </section>
 
-</main>
-
 <nav class="bottom">
- <button onclick="showPanel('feed')"><span>🏠</span>Home</button>
- <button onclick="showPanel('following')"><span>👥</span>Friends</button>
- <button onclick="showPanel('upload')"><span>➕</span>Upload</button>
- <button onclick="showPanel('community')"><span>📩</span>Inbox</button>
- <button onclick="showPanel('profile')"><span>👤</span>Profile</button>
+ <button onclick="panel('feed')"><span>⌂</span>Home</button>
+ <button onclick="panel('following')"><span>♙</span>Friends</button>
+ <button onclick="panel('upload')"><span>⊕</span>Upload</button>
+ <button onclick="panel('community')"><span>✉</span>Inbox</button>
+ <button onclick="panel('profile')"><span>♟</span>Profile</button>
 </nav>
 
 <script>
-function showPanel(id,btn){
- document.querySelectorAll('.panel').forEach(p=>p.style.display='none');
+function panel(id,btn){
+ document.querySelectorAll('.panel').forEach(x=>x.style.display='none');
  document.getElementById('feed').style.display='none';
- if(id==='feed'){
-  document.getElementById('feed').style.display='block';
- }else{
-  document.getElementById(id).style.display='block';
- }
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ if(id==='feed')document.getElementById('feed').style.display='block';
+ else document.getElementById(id).style.display='block';
+ document.querySelectorAll('.top button').forEach(x=>x.classList.remove('active'));
  if(btn)btn.classList.add('active');
- else{
-  document.querySelectorAll('.tabs button').forEach(b=>{
-   if((id==='feed'&&b.textContent==='For You')||
-      (id==='shop'&&b.textContent==='SHOP'))b.classList.add('active');
-  });
- }
+ else document.querySelectorAll('.top button').forEach(x=>{
+  if((id==='feed'&&x.textContent==='For You')||(id==='shop'&&x.textContent==='SHOP'))x.classList.add('active');
+ });
 }
-function like(btn){
- btn.style.color=btn.style.color==='red'?'white':'red';
+function toggleLike(btn){
+ btn.classList.toggle('liked');
+ btn.querySelector('small').textContent=btn.classList.contains('liked')?'Liked':'Like';
+}
+function toggleSave(btn){
+ btn.classList.toggle('saved');
+ btn.querySelector('small').textContent=btn.classList.contains('saved')?'Saved':'Save';
 }
 function comment(){
- let msg=prompt('Write your comment:');
- if(msg)alert('Comment feature needs a database to save comments.');
+ let value=prompt('Write your comment');
+ if(value)alert('Comment received in this demo.');
 }
-function shareVideo(){
- if(navigator.share){
-  navigator.share({title:'BHATTI TOK',text:'Watch videos on BHATTI TOK'});
- }else{
-  alert('Share BHATTI TOK with your friends!');
- }
+function share(){
+ if(navigator.share)navigator.share({title:'BHATTI TOK',text:'Watch videos on BHATTI TOK'});
+ else alert('Share BHATTI TOK with friends!');
 }
-function searchVideos(){
- let q=document.getElementById('searchInput').value;
- if(q)alert('Search: '+q+' (Full search will be added with a backend.)');
-}
-function uploadVideo(){
- let file=document.getElementById('videoFile').files[0];
- if(!file){alert('Please select a video first.');return;}
- let url=URL.createObjectURL(file);
- let article=document.createElement('article');
- article.className='video';
- article.innerHTML=`
- <video controls autoplay loop playsinline></video>
- <div class="video-info"><h3>@BHATTI_TOK</h3>
- <p>${file.name}</p></div>
- <div class="actions">
- <div class="avatar">BT</div>
- <button class="action" onclick="like(this)">❤️<small>Like</small></button>
- <button class="action" onclick="comment()">💬<small>Comment</small></button>
- <button class="action" onclick="shareVideo()">↗️<small>Share</small></button>
- </div>`;
- article.querySelector('video').src=url;
- document.getElementById('feed').prepend(article);
- showPanel('feed');
- alert('Video added to your feed on this device!');
+document.getElementById('feed').addEventListener('dblclick',function(e){
+ const v=e.target.closest('.video');
+ if(!v||e.target.closest('.actions'))return;
+ const btn=v.querySelector('.like');
+ if(!btn.classList.contains('liked'))toggleLike(btn);
+ const h=v.querySelector('.tap-heart');
+ h.classList.remove('show');void h.offsetWidth;h.classList.add('show');
+});
+function upload(){
+ const f=document.getElementById('file').files[0];
+ if(!f){alert('Select a video first');return;}
+ const v=document.createElement('article');
+ v.className='video';
+ v.innerHTML=`<video autoplay muted loop playsinline></video><div class="tap-heart">♥</div><div class="info"><h3>@BHATTI_TOK</h3><p>${f.name}</p></div><div class="actions"><button class="profile">BT</button><button class="action like" onclick="toggleLike(this)"><span class="symbol">♥</span><small>Like</small></button><button class="action" onclick="comment()"><span class="symbol">●</span><small>Comment</small></button><button class="action save" onclick="toggleSave(this)"><span class="symbol">▣</span><small>Save</small></button><button class="action" onclick="share()"><span class="symbol">↗</span><small>Share</small></button></div>`;
+ v.querySelector('video').src=URL.createObjectURL(f);
+ document.getElementById('feed').prepend(v);
+ panel('feed');
 }
 </script>
-
 </body>
 </html>
