@@ -5,295 +5,278 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BHATTI-TOK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:white;font-family:Arial,sans-serif}
-button,input,textarea{font:inherit}
-button{cursor:pointer;border:0;color:white}
-.top{
- position:fixed;top:0;left:0;right:0;height:62px;
- display:flex;align-items:center;justify-content:space-between;
- padding:0 18px;background:#090909eF;z-index:20;
- border-bottom:1px solid #333;gap:15px
-}
-.logo{font-size:24px;font-weight:900;color:#ff3155;white-space:nowrap}
-.tabs{display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
-.tabs button{background:none;color:#ddd;padding:10px 3px;font-weight:bold}
-.tabs button.active{color:#ff3155;border-bottom:3px solid #ff3155}
-.search{background:#292929;border:0;color:white;padding:10px 14px;border-radius:25px;width:190px}
-#feed{padding-top:62px;padding-bottom:65px}
-.video-card{
- position:relative;width:100%;height:calc(100dvh - 127px);
- min-height:420px;background:#101010;overflow:hidden;
- display:flex;align-items:center;justify-content:center;
- border-bottom:1px solid #333
-}
-.video-card video{width:100%;height:100%;object-fit:contain;background:#000}
-.placeholder{
- position:absolute;inset:0;display:flex;align-items:center;
- justify-content:center;flex-direction:column;
- background:linear-gradient(145deg,#17212c,#111,#29121b);
- text-align:center;padding:25px
-}
-.placeholder h1{color:#ff3155;font-size:35px}
-.info{position:absolute;left:18px;bottom:22px;right:85px;
- text-shadow:0 2px 5px #000;z-index:3}
-.info p{margin:8px 0}
-.actions{position:absolute;right:13px;bottom:25px;z-index:5;
- display:flex;flex-direction:column;align-items:center;gap:17px}
-.action{background:#252525d9;border-radius:50%;width:48px;height:48px;font-size:22px}
-.action-label{font-size:11px;text-align:center;margin-top:3px}
-.action-wrap{text-align:center}
-.bottom{
- position:fixed;bottom:0;left:0;right:0;height:65px;
- background:#090909;display:flex;justify-content:space-around;
- align-items:center;border-top:1px solid #333;z-index:30
-}
-.bottom button{background:none;color:#ddd;font-size:12px;display:flex;
- flex-direction:column;align-items:center;gap:4px}
-.bottom b{font-size:22px}
-.bottom .create{background:#ff3155;padding:7px 18px;border-radius:9px;font-size:22px}
-.page{display:none;min-height:100vh;padding:85px 18px 90px;background:#101010}
-.page.show{display:block}
-.panel{max-width:650px;margin:15px auto;background:#202020;padding:22px;border-radius:14px}
-.panel h2{margin-top:0}
-.field{width:100%;padding:13px;margin:8px 0;background:#333;color:white;border:1px solid #555;border-radius:8px}
-.primary{background:#ff3155;padding:12px 20px;border-radius:8px;font-weight:bold}
-.secondary{background:#333;padding:10px 15px;border-radius:8px}
-.product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.product{background:#252525;padding:18px;border-radius:12px;text-align:center}
-.product .pic{font-size:48px}
-#commentList p{background:#333;padding:10px;border-radius:8px}
-#commentBox{display:none;position:fixed;z-index:50;bottom:65px;left:0;right:0;
- background:#181818;padding:18px;border-top:1px solid #555}
-#commentBox.show{display:block}
-.muted{color:#aaa}
-@media(min-width:800px){
- .video-card{height:calc(100vh - 127px)}
- .video-card video{object-fit:contain}
-}
-@media(max-width:600px){
- .top{padding:0 10px;height:55px}
- .logo{font-size:19px}
- .tabs{gap:12px}
- .search{width:100px;padding:8px}
- #feed{padding-top:55px}
- .video-card{height:calc(100dvh - 120px)}
- .bottom{height:60px}
- .bottom button{font-size:10px}
-}
+body{margin:0;background:#080808;color:white;font-family:Arial,sans-serif}
+header{height:58px;padding:12px 18px;background:#111;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:bold;color:#ff3155}
+button{border:0;border-radius:8px;padding:11px 15px;background:#ff3155;color:white;font-weight:bold;cursor:pointer}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;background:#222;color:white;border:1px solid #444;border-radius:8px}
+main{max-width:650px;margin:auto;padding:15px}
+.panel{background:#151515;padding:17px;border-radius:12px;margin:15px 0}
+h2{font-size:19px}
+video{width:100%;max-height:75vh;background:#000;border-radius:10px}
+.post{background:#151515;padding:12px;margin:18px 0;border-radius:12px}
+.muted{color:#aaa;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#151515;display:flex;justify-content:space-around;padding:12px 3px;z-index:5}
+nav button{background:transparent;padding:8px;color:white}
+#status{color:#ffc65c;white-space:pre-wrap;font-size:14px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-
-<header class="top">
+<header>
  <div class="logo">BHATTI-TOK</div>
- <nav class="tabs">
-  <button onclick="page('live')">LIVE</button>
-  <button onclick="page('stem')">STEM</button>
-  <button onclick="page('community')">Community</button>
-  <button onclick="page('following')">Following</button>
-  <button class="active" onclick="page('home')">For You</button>
-  <button onclick="page('shop')">SHOP 🛍️</button>
- </nav>
- <input class="search" id="search" placeholder="🔍 Search" oninput="searchFeed(this.value)">
+ <button onclick="logout()">Logout</button>
 </header>
 
 <main>
-<section id="home" class="page show" style="padding:0">
- <div id="feed">
-  <article class="video-card">
-   <div class="placeholder">
-    <h1>BHATTI-TOK</h1>
-    <h2>Welcome to For You ❤️</h2>
-    <p>اپنی پہلی ویڈیو اپلوڈ کریں!</p>
-    <button class="primary" onclick="page('upload')">＋ Upload Video</button>
-   </div>
-   <div class="info"><b>@BHATTI_TOK</b><p>Welcome to BHATTI-TOK!</p><span>♪ Original sound</span></div>
-  </article>
- </div>
-</section>
+ <section id="auth" class="panel">
+  <h2>Welcome to BHATTI-TOK</h2>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password (minimum 6 characters)">
+  <input id="username" placeholder="Username (for signup)">
+  <button onclick="signup()">Create Account</button>
+  <button onclick="login()" style="background:#444">Login</button>
+  <p class="muted">Signup کے بعد اگر email confirmation آئے تو اپنی email verify کریں۔</p>
+ </section>
 
-<section id="live" class="page">
- <div class="panel">
-  <h2>🔴 LIVE</h2>
-  <p>BHATTI-TOK Live Streaming</p>
-  <p class="muted">حقیقی LIVE براڈکاسٹ کے لیے اگلے مرحلے میں Live streaming service جوڑیں گے۔</p>
-  <button class="primary" onclick="alert('Live streaming setup will be added in the next development stage.')">Start LIVE</button>
- </div>
-</section>
-
-<section id="stem" class="page">
- <div class="panel"><h2>🧪 STEM</h2><p>Science · Technology · Engineering · Mathematics</p></div>
-</section>
-
-<section id="community" class="page">
- <div class="panel"><h2>👥 Community</h2><p>Welcome to BHATTI-TOK Community!</p><p>اپنے دوستوں اور Creators سے جڑیں۔</p></div>
-</section>
-
-<section id="following" class="page">
- <div class="panel"><h2>❤️ Following</h2><p>آپ کے Follow کیے گئے Creators کی ویڈیوز یہاں آئیں گی۔</p></div>
-</section>
-
-<section id="shop" class="page">
- <div class="panel">
-  <h2>🛍️ BHATTI-TOK SHOP</h2>
-  <div class="product-grid">
-   <div class="product"><div class="pic">👕</div><h3>Fashion</h3><button class="secondary">View</button></div>
-   <div class="product"><div class="pic">📱</div><h3>Electronics</h3><button class="secondary">View</button></div>
-   <div class="product"><div class="pic">👟</div><h3>Shoes</h3><button class="secondary">View</button></div>
-   <div class="product"><div class="pic">🎁</div><h3>Accessories</h3><button class="secondary">View</button></div>
+ <section id="app" class="hidden">
+  <div class="panel">
+   <h2>Upload Video</h2>
+   <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+   <textarea id="caption" placeholder="Write your video caption..."></textarea>
+   <select id="visibility">
+    <option value="public">Public</option>
+    <option value="private">Private</option>
+   </select>
+   <button onclick="uploadVideo()">Upload Video</button>
+   <p class="muted">Maximum file size: 100 MB</p>
   </div>
-  <p class="muted">حقیقی خریداری، Cart اور Orders کے لیے Backend درکار ہوگا۔</p>
- </div>
-</section>
+  <div class="panel">
+   <h2>My Profile</h2>
+   <p id="userEmail"></p>
+   <button onclick="loadVideos()">Refresh My Videos</button>
+  </div>
+  <h2>My Videos</h2>
+  <div id="feed"></div>
+ </section>
 
-<section id="upload" class="page">
- <div class="panel">
-  <h2>➕ Upload Your Video</h2>
-  <label>Select video</label>
-  <input class="field" type="file" id="videoFile" accept="video/*">
-  <label>Video caption</label>
-  <textarea class="field" id="caption" rows="3" placeholder="Write your caption..."></textarea>
-  <label>Hashtags</label>
-  <input class="field" id="hashtags" placeholder="#BhattiTok #ForYou">
-  <label>Video privacy</label>
-  <select class="field" id="privacy">
-   <option>Public</option><option>Friends</option><option>Private</option>
-  </select>
-  <label>Choose a filter</label>
-  <select class="field" id="filter">
-   <option value="none">Normal</option>
-   <option value="grayscale(1)">Black & White</option>
-   <option value="sepia(.6)">Vintage</option>
-   <option value="saturate(1.7)">Vivid</option>
-  </select>
-  <video id="preview" controls playsinline style="display:none;width:100%;max-height:300px;background:black"></video>
-  <button class="primary" onclick="publishVideo()">Publish Video</button>
-  <p class="muted">یہ ابتدائی ورژن منتخب ویڈیو کو اسی براؤزر میں عارضی طور پر دکھاتا ہے۔ مستقل اور سب صارفین کو نظر آنے والے Upload کے لیے Storage اور Database جوڑنا ہوگا۔</p>
- </div>
-</section>
-
-<section id="profile" class="page">
- <div class="panel">
-  <h2>👤 My Profile</h2>
-  <div style="font-size:55px">👤</div>
-  <h3>@BHATTI_TOK</h3>
-  <p>Followers: <span id="followers">0</span> · Following: 0</p>
-  <button class="secondary" onclick="alert('Profile editing will be connected with user accounts.')">Edit Profile</button>
- </div>
-</section>
-
-<section id="inbox" class="page">
- <div class="panel"><h2>📩 Inbox</h2><p>Notifications and messages will appear here.</p></div>
-</section>
-
-<section id="friends" class="page">
- <div class="panel"><h2>👥 Friends</h2><p>Find and connect with creators.</p></div>
-</section>
+ <p id="status"></p>
 </main>
 
-<div id="commentBox">
- <h3>Comments</h3>
- <div id="commentList"></div>
- <input class="field" id="commentInput" placeholder="Write a comment...">
- <button class="primary" onclick="addComment()">Post Comment</button>
- <button class="secondary" onclick="closeComments()">Close</button>
-</div>
-
-<footer class="bottom">
- <button onclick="page('home')"><b>⌂</b>Home</button>
- <button onclick="page('friends')"><b>♧</b>Friends</button>
- <button onclick="page('upload')"><b class="create">＋</b>Create</button>
- <button onclick="page('inbox')"><b>✉</b>Inbox</button>
- <button onclick="page('profile')"><b>♙</b>Profile</button>
-</footer>
+<nav>
+ <button onclick="showSection('feed')">Home</button>
+ <button onclick="showSection('upload')">＋ Upload</button>
+ <button onclick="loadVideos()">My Videos</button>
+ <button onclick="logout()">Profile / Exit</button>
+</nav>
 
 <script>
-let currentVideoURL=null;
-let currentCard=null;
+const SUPABASE_URL = "https://hrmthfacgrretbwohqnf.supabase.co";
+const SUPABASE_KEY = "sb_publishable__tJfqSfEQsVh-R7_0EYPLw_pvPgM9E6";
 
-function page(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
- document.getElementById(id).classList.add('show');
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
- window.scrollTo(0,0);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser = null;
+
+function message(text){
+ document.getElementById("status").textContent=text;
 }
 
-document.getElementById('videoFile').addEventListener('change',function(){
- const file=this.files[0];
- if(!file)return;
- if(currentVideoURL)URL.revokeObjectURL(currentVideoURL);
- currentVideoURL=URL.createObjectURL(file);
- const preview=document.getElementById('preview');
- preview.src=currentVideoURL;
- preview.style.display='block';
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const username=document.getElementById("username").value.trim();
+
+ if(!email || password.length<6 || !username){
+  message("Email, username اور کم از کم 6 حروف کا password درج کریں۔");
+  return;
+ }
+
+ message("Account بنایا جا رہا ہے...");
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{username:username}}
+ });
+
+ if(error){message("Signup Error: "+error.message);return;}
+
+ if(data.session){
+  currentUser=data.user;
+  await startApp();
+ }else{
+  message("Signup کامیاب! اپنی email چیک کریں اور confirmation link کھولیں، پھر Login کریں۔");
+ }
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+
+ if(!email || !password){
+  message("Email اور password درج کریں۔");
+  return;
+ }
+
+ message("Login ہو رہا ہے...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){message("Login Error: "+error.message);return;}
+
+ currentUser=data.user;
+ await startApp();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+ document.getElementById("feed").innerHTML="";
+ message("آپ Logout ہوگئے ہیں۔");
+}
+
+async function startApp(){
+ const {data}=await db.auth.getUser();
+ if(!data.user)return;
+
+ currentUser=data.user;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("userEmail").textContent=currentUser.email;
+ message("BHATTI-TOK میں خوش آمدید!");
+ await loadVideos();
+}
+
+async function uploadVideo(){
+ if(!currentUser){
+  message("پہلے Login کریں۔");return;
+ }
+
+ const file=document.getElementById("videoFile").files[0];
+ const caption=document.getElementById("caption").value.trim();
+ const visibility=document.getElementById("visibility").value;
+
+ if(!file){message("پہلے ویڈیو منتخب کریں۔");return;}
+ if(file.size>100*1024*1024){
+  message("ویڈیو 100 MB سے بڑی ہے۔");return;
+ }
+
+ const allowed=["video/mp4","video/webm","video/quicktime"];
+ if(!allowed.includes(file.type)){
+  message("صرف MP4، WebM یا MOV ویڈیو منتخب کریں۔");return;
+ }
+
+ const path=currentUser.id+"/"+crypto.randomUUID()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+ message("ویڈیو Upload ہو رہی ہے، براہ کرم انتظار کریں...");
+
+ const {error:uploadError}=await db.storage
+  .from("videos")
+  .upload(path,file,{contentType:file.type,upsert:false});
+
+ if(uploadError){
+  message("Storage Upload Error: "+uploadError.message);
+  return;
+ }
+
+ const {error:insertError}=await db.from("videos").insert({
+  user_id:currentUser.id,
+  video_url:path,
+  caption:caption,
+  visibility:visibility
+ });
+
+ if(insertError){
+  message("ویڈیو فائل Upload ہوگئی لیکن Database میں محفوظ نہیں ہوئی: "+insertError.message);
+  message("Storage میں فائل موجود ہے؛ اسے دوبارہ Upload کرنے سے پہلے چیک کریں۔");
+  return;
+ }
+
+ document.getElementById("videoFile").value="";
+ document.getElementById("caption").value="";
+ message("مبارک ہو! آپ کی ویڈیو محفوظ ہوگئی۔");
+ await loadVideos();
+}
+
+async function loadVideos(){
+ if(!currentUser)return;
+
+ message("آپ کی ویڈیوز لوڈ ہو رہی ہیں...");
+ const feed=document.getElementById("feed");
+ feed.innerHTML="";
+
+ const {data:videos,error}=await db.from("videos")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){message("Videos Error: "+error.message);return;}
+
+ if(!videos || videos.length===0){
+  feed.innerHTML="<p class='muted'>ابھی آپ نے کوئی ویڈیو Upload نہیں کی۔</p>";
+  message("");
+  return;
+ }
+
+ for(const item of videos){
+  const {data:linkData,error:linkError}=await db.storage
+   .from("videos")
+   .createSignedUrl(item.video_url,3600);
+
+  const post=document.createElement("div");
+  post.className="post";
+
+  const caption=document.createElement("p");
+  caption.textContent=item.caption || "My video";
+  post.appendChild(caption);
+
+  if(!linkError && linkData?.signedUrl){
+   const player=document.createElement("video");
+   player.src=linkData.signedUrl;
+   player.controls=true;
+   player.playsInline=true;
+   post.appendChild(player);
+  }else{
+   const errorText=document.createElement("p");
+   errorText.className="muted";
+   errorText.textContent="Video link error: "+(linkError?.message || "Unknown error");
+   post.appendChild(errorText);
+  }
+
+  const date=document.createElement("p");
+  date.className="muted";
+  date.textContent="Visibility: "+item.visibility+" · "+new Date(item.created_at).toLocaleString();
+  post.appendChild(date);
+  feed.appendChild(post);
+ }
+
+ message("آپ کی ویڈیوز لوڈ ہوگئی ہیں۔");
+}
+
+function showSection(section){
+ if(section==="upload"){
+  document.getElementById("videoFile").scrollIntoView({behavior:"smooth"});
+ }else{
+  document.getElementById("feed").scrollIntoView({behavior:"smooth"});
+ }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session?.user){
+  currentUser=session.user;
+  setTimeout(()=>startApp(),0);
+ }
 });
 
-function publishVideo(){
- const file=document.getElementById('videoFile').files[0];
- if(!file){alert('Please select a video first.');return;}
- const url=currentVideoURL;
- const caption=document.getElementById('caption').value;
- const hashtags=document.getElementById('hashtags').value;
- const privacy=document.getElementById('privacy').value;
- const filter=document.getElementById('filter').value;
-
- const card=document.createElement('article');
- card.className='video-card';
- const video=document.createElement('video');
- video.src=url;
- video.controls=true;
- video.loop=true;
- video.playsInline=true;
- video.style.filter=filter;
- const info=document.createElement('div');
- info.className='info';
- const name=document.createElement('b');
- name.textContent='@BHATTI_TOK';
- const desc=document.createElement('p');
- desc.textContent=caption+' '+hashtags;
- const sound=document.createElement('span');
- sound.textContent='♪ Original sound · '+privacy;
- info.append(name,desc,sound);
-
- const actions=document.createElement('div');
- actions.className='actions';
- function addAction(symbol,label,fn){
-  const wrap=document.createElement('div');wrap.className='action-wrap';
-  const btn=document.createElement('button');btn.className='action';
-  btn.textContent=symbol;btn.onclick=fn;
-  const text=document.createElement('div');text.className='action-label';text.textContent=label;
-  wrap.append(btn,text);actions.append(wrap);
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  currentUser=data.session.user;
+  await startApp();
  }
- addAction('♡','Like',function(){this.textContent=this.textContent==='❤️'?'♡':'❤️'});
- addAction('💬','Comment',function(){currentCard=card;document.getElementById('commentBox').classList.add('show')});
- addAction('↗','Share',function(){if(navigator.share){navigator.share({title:'BHATTI-TOK',url:location.href})}else{navigator.clipboard.writeText(location.href);alert('Link copied')}});
- addAction('🔖','Save',function(){this.textContent=this.textContent==='🔖'?'✓':'🔖'});
-
- card.append(video,info,actions);
- document.getElementById('feed').prepend(card);
- document.getElementById('videoFile').value='';
- document.getElementById('caption').value='';
- document.getElementById('hashtags').value='';
- document.getElementById('preview').style.display='none';
- currentVideoURL=null;
- page('home');
-}
-
-function closeComments(){document.getElementById('commentBox').classList.remove('show')}
-function addComment(){
- const input=document.getElementById('commentInput');
- if(!input.value.trim())return;
- const p=document.createElement('p');p.textContent=input.value;
- document.getElementById('commentList').append(p);
- input.value='';
-}
-function searchFeed(value){
- document.querySelectorAll('#feed .video-card').forEach(card=>{
-  card.style.display=card.innerText.toLowerCase().includes(value.toLowerCase())?'flex':'none';
- });
-}
+})();
 </script>
 </body>
 </html>
